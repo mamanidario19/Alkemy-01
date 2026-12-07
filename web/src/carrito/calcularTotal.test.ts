@@ -23,4 +23,39 @@ describe('calcularTotal', () => {
 
     expect(() => calcularTotal(items)).toThrow('Cantidad inválida');
   });
+
+  it('suma múltiples ítems combinando productos con y sin descuento', () => {
+    const items: ItemCarrito[] = [
+      { precio: 9.99, cantidad: 3, descuento: 0.1 },
+      { precio: 1500, cantidad: 2 },
+    ];
+
+    expect(calcularTotal(items)).toBe(3026.97);
+  });
+
+  it('redondea correctamente casos límite de punto flotante como 1.005', () => {
+    expect(calcularTotal([{ precio: 1.005, cantidad: 1 }])).toBe(1.01);
+  });
+
+  it('permite descuento extremo de 1 (100 %) devolviendo 0', () => {
+    expect(calcularTotal([{ precio: 45000, cantidad: 1, descuento: 1 }])).toBe(0);
+  });
+
+  it('lanza Error si el descuento supera 1 (evita totales negativos)', () => {
+    expect(() =>
+      calcularTotal([{ precio: 1000, cantidad: 1, descuento: 1.5 }]),
+    ).toThrow('Descuento inválido');
+  });
+
+  it('lanza Error si el descuento es negativo (evita recargos indebidos)', () => {
+    expect(() =>
+      calcularTotal([{ precio: 1000, cantidad: 1, descuento: -0.2 }]),
+    ).toThrow('Descuento inválido');
+  });
+
+  it('lanza Error si el precio es negativo', () => {
+    expect(() =>
+      calcularTotal([{ precio: -500, cantidad: 1 }]),
+    ).toThrow('Precio inválido');
+  });
 });
